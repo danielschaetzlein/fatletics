@@ -611,7 +611,7 @@
     </div>
   </div>
 
-      <!-- NAVIGATION -->
+  <!-- NAVIGATION -->
   <nav class="bottom-nav">
     <div class="nav-container">
       <button onclick="switchTab('expedition')" id="navExp" class="nav-btn active">
@@ -660,7 +660,6 @@
         const progress = idx / Math.max(1, totalWeeks);
         const month = d.getMonth();
 
-        // Realistische saisonale Wellen + stetiger Fortschritt (Upper: 86.0 -> 82.6, Andrea: 88.0 -> 74.2)
         const seasonalWaveU = Math.sin(idx * 0.45) * 0.45 + (month === 11 ? 0.55 : 0) - (month === 5 || month === 6 ? 0.25 : 0);
         const seasonalWaveA = Math.cos(idx * 0.38) * 0.65 + (month === 11 ? 0.75 : 0) - (month === 5 || month === 6 ? 0.35 : 0);
 
@@ -692,7 +691,7 @@
       maxVisibleWeeks: 8,
       showChartValues: true,
       showAllYears: false,
-      chartOffset: null, // null = automatisch die aktuellsten Wochen anzeigen
+      chartOffset: null,
       streak: INITIAL_MULTI_YEAR_LOGS.upper.length,
       jokers: { upper: 2, andrea: 2 },
       weeksSinceJokerRefill: { upper: 0, andrea: 0 },
@@ -1781,6 +1780,3 @@
   </script>
 </body>
 </html>
-```
-
-*(Wichtiger Schnell-Check auf GitHub: Schau im `fatletics`-Repository kurz in die Dateiliste – falls die hochgeladene Bilddatei dort `watermarked_img_....jpg` statt `icon-512.png` heißt, einfach auf die Datei klicken → **Stift-Symbol (Rename)** → exakt in `icon-512.png` umbenennen!)*
