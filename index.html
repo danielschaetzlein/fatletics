@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Fatletics" />
   <title>Fatletics – Upper & Örki</title>
+  <link rel="icon" type="image/png" href="icon-512.png?v=2" />
   <link id="pwaManifestLink" rel="manifest" href="" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="icon-512.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="icon-512.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -568,7 +569,7 @@
         <button onclick="resetApp()" style="background: #1e293b; border: none; color: #f8fafc; padding: 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; margin-top: 6px;">🔄 Auf Woche 1 zurücksetzen</button>
       </div>
 
-      <!-- CLOUD-SYNC & PUSH-BENACHRICHTIGGEN -->
+      <!-- CLOUD-SYNC & PUSH-BENACHRICHTIGUNGEN -->
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h3 style="font-size: 13px; font-weight: 700;">☁️ Team-Sync & Push-Alarme</h3>
@@ -822,7 +823,6 @@
         const { maxW, maxOffset } = getWindowSliceBounds(totalCount);
         if (maxOffset <= 0) return;
         const pxPerWeek = Math.max(14, (el.clientWidth || 280) / Math.max(4, maxW));
-        // Finger nach rechts ziehen (dx > 0) blättert in die Vergangenheit (kleinerer Index)
         const weekDelta = Math.round(-dx / pxPerWeek);
         const nextOffset = Math.max(0, Math.min(maxOffset, startOffset + weekDelta));
         const currentStart = getWindowSliceBounds(totalCount).startIdx;
@@ -960,14 +960,12 @@
         state.streak++;
       }
 
-      // Falls der erste Chronik-Eintrag geändert wurde, Startgewicht sauber synchronisieren
       if (uLogs.length > 0) {
         state.profiles[state.viewer].start = uLogs[0].weight;
       }
 
       state.chartOffset = null;
 
-      // Alle 4 regulär neu geloggten Wochen lädt sich automatisch 1 Joker wieder auf (bis max. 2)
       if (!state.jokers) state.jokers = { upper: 2, andrea: 2 };
       if (!state.weeksSinceJokerRefill) state.weeksSinceJokerRefill = { upper: 0, andrea: 0 };
       let refillNotice = '';
@@ -1074,7 +1072,6 @@
       const noteInp = document.getElementById('noteInput');
       const customNote = noteInp ? noteInp.value.trim() : '';
 
-      // Carry-Forward: Vorwochengewicht als regulären Datensatz mit tag 'joker' eintragen
       uLogs.push({ date: isoDate, week: formattedDate, weight: prevWeight, tag: 'joker' });
       state.jokers[state.viewer] = available - 1;
       state.streak++;
@@ -1109,6 +1106,7 @@
       state.feed.unshift({ name: state.profiles[state.viewer].name, time: 'Gerade eben', text: '🔔 Motivations-Gruss an das Team gesendet!', reactions: { fire: 1, muscle: 1 } });
       save();
       render();
+      syncToCloud('ping');
       showBanner('Wochen-Ping gesendet! 🚀', 'Dein Partner wurde motiviert.');
     }
 
@@ -1177,7 +1175,6 @@
         const fullTarget = userKey === 'upper' ? uS : aS;
         const target = fullTarget.slice(startIdx, endIdx);
         const col = userKey === 'upper' ? '#10b981' : '#06b6d4';
-        // Globale Skala über alle bisherigen Einträge + Zielgewicht berechnen, damit die Y-Achse beim Swipen stabil bleibt
         const allUserWeights = fullTarget.map(d => d.weight).concat(fullTarget.map(d => d.ema));
         allUserWeights.push(state.profiles[userKey].target);
         const minW = (allUserWeights.length ? Math.min(...allUserWeights) : 75) - 0.5;
@@ -1214,7 +1211,6 @@
       html += `</svg>`;
       container.innerHTML = html;
 
-      // Wochen-Historie Liste aktualisieren
       const histUser = state.chartMode === 'andrea' ? 'andrea' : (state.chartMode === 'upper' ? 'upper' : state.viewer);
       const histSeries = histUser === 'upper' ? uS : aS;
       const histTitle = document.getElementById('historyTitle');
@@ -1256,6 +1252,7 @@
       }
       save();
       render();
+      syncToCloud('goals');
       showBanner('Einstellungen gespeichert ✅', 'Zielgewichte & Diagramm-Anzeige wurden aktualisiert.');
     }
 
@@ -1270,6 +1267,7 @@
       state.chartOffset = null;
       save();
       render();
+      syncToCloud('demo');
       showBanner('3-Jahres-Testdaten (2024–2026) geladen 🧪', `${freshMulti.upper.length} Wochen von Jan 2024 bis Nov 2026 sind aktiv – teste jetzt „🌍 Alle“ im Diagramm!`);
     }
 
@@ -1285,11 +1283,18 @@
       state.streak = 1;
       state.jokers = { upper: 2, andrea: 2 };
       state.weeksSinceJokerRefill = { upper: 0, andrea: 0 };
+      state.feed = [{
+        name: 'Fatletics Team',
+        time: todayDe,
+        text: `🚀 Startschuss am ${todayDe}! Alle Testdaten entfernt – ab jetzt zählen nur noch eure echten Werte!`,
+        reactions: { fire: 1, muscle: 1 }
+      }];
       state.chartOffset = null;
       state.showAllYears = false;
       save();
       render();
-      showBanner('Zurückgesetzt auf Start 🔄', `Ihr startet frisch am ${todayDe} mit 86,0 kg & 88,0 kg.`);
+      syncToCloud('reset');
+      showBanner('Testdaten entfernt & zurückgesetzt 🔄', `Ihr startet frisch am ${todayDe} (und euer Cloud-Konto wurde ebenfalls bereinigt).`);
     }
 
     function render() {
@@ -1316,7 +1321,6 @@
         jokerBtnEl.style.opacity = currentJokers > 0 ? '1' : '0.45';
       }
 
-      // Calc Series
       const uS = calcEMA(state.logs.upper, state.profiles.upper.start);
       const aS = calcEMA(state.logs.andrea, state.profiles.andrea.start);
       const lU = uS[uS.length - 1] || { weight: state.profiles.upper.start, ema: state.profiles.upper.start };
@@ -1330,7 +1334,6 @@
 
       const pctU = Math.max(0, Math.min(100, (lostU / goalU) * 100));
       const pctA = Math.max(0, Math.min(100, (lostA / goalA) * 100));
-      const teamPct = (pctU + pctA) / 2;
 
       const showValues = !state.showAllYears && (state.showChartValues !== undefined
         ? state.showChartValues
@@ -1352,7 +1355,6 @@
         allYearsBtn.style.color = state.showAllYears ? '#22d3ee' : '#94a3b8';
       }
 
-      // Sichtbares Wochen-Fenster (Sliding Window oder Gesamtansicht über alle Jahre) bestimmen
       const totalWeeksCount = Math.max(state.logs.upper.length, state.logs.andrea.length);
       const { startIdx, endIdx, maxOffset } = state.showAllYears
         ? { startIdx: 0, endIdx: totalWeeksCount, maxOffset: 0 }
@@ -1377,12 +1379,9 @@
         navBtns[1].style.opacity = (!state.showAllYears && startIdx < maxOffset) ? '1' : '0.35';
       }
 
-      // Gewichtswerte für das Zeitverlaufs-Diagramm vorbereiten
       const allUWeights = state.logs.upper.map(l => l.weight);
       const allAWeights = state.logs.andrea.map(l => l.weight);
 
-      // Feste Y-Achsen-Skala über ALLE bisherigen Wochen + Zielgewichte beider Nutzer berechnen,
-      // damit das Wunschgewicht (z. B. 72 kg) immer das Minimum bildet und die Skala beim Swipen stabil bleibt
       const scaleWeights = [
         ...allUWeights,
         ...allAWeights,
@@ -1402,7 +1401,6 @@
 
       let chartSvg = `<svg viewBox="0 0 320 155" style="width:100%; height:100%;">`;
 
-      // Horizontale Hilfslinien & kg-Beschriftung auf der Y-Achse
       [0, 0.5, 1].forEach(ratio => {
         const y = padT + plotH * (1 - ratio);
         const kgLabel = (minW + spanW * ratio).toFixed(1);
@@ -1410,7 +1408,6 @@
         chartSvg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#94a3b8" font-size="8.5">${kgLabel}</text>`;
       });
 
-      // Zielgewichts-Linien für Upper und Örki einzeichnen
       const drawGoalLine = (targetW, color) => {
         const yGoal = padT + plotH - ((targetW - minW) / spanW) * plotH;
         let goalSvg = `<line x1="${padL}" y1="${yGoal}" x2="${320 - padR}" y2="${yGoal}" stroke="${color}" stroke-dasharray="4 3" stroke-width="1.3" opacity="0.85"/>`;
@@ -1421,7 +1418,6 @@
       chartSvg += drawGoalLine(state.profiles.upper.target, '#34d399');
       chartSvg += drawGoalLine(state.profiles.andrea.target, '#22d3ee');
 
-      // Jahres-Trennlinien (gestrichelt) & Jahreszahlen in der Gesamtansicht ("🌍 Alle")
       if (state.showAllYears && maxLen > 0) {
         let prevYear = null;
         for (let i = 0; i < maxLen; i++) {
@@ -1438,7 +1434,6 @@
           if (yr) prevYear = yr;
         }
       } else if (showValues) {
-        // X-Achsen-Labels (konkretes Datum mit Jahr TT.MM.JJ, falls Werte-Schalter aktiv)
         const xLabelStep = Math.max(1, Math.ceil(maxLen / 4));
         for (let i = 0; i < maxLen; i++) {
           if (i % xLabelStep === 0 || i === maxLen - 1) {
@@ -1450,7 +1445,6 @@
         }
       }
 
-      // Hilfsfunktion zum Zeichnen einer Personen-Kurve
       const drawPersonLine = (logsArr, color) => {
         if (!logsArr.length) return '';
         let out = '';
@@ -1467,7 +1461,6 @@
         const dotRadius = state.showAllYears ? (pts.length > 35 ? '1.8' : '2.6') : '3.8';
         pts.forEach((p, idx) => {
           out += `<circle cx="${p.x}" cy="${p.y}" r="${dotRadius}" fill="${color}" stroke="#020617" stroke-width="${state.showAllYears ? '0.6' : '1.2'}"/>`;
-          // Gewichtswerte an den Punkten nur anzeigen, wenn der Werte-Schalter aktiv ist und wir nicht in der Mehrjahres-Gesamtansicht sind
           if (showValues && (pts.length <= 10 || idx === 0 || idx === pts.length - 1)) {
             const labelTxt = p.weight.toFixed(1);
             const yOffset = idx % 2 === 0 ? -7 : 13;
@@ -1483,7 +1476,6 @@
 
       document.getElementById('svgContainer').innerHTML = chartSvg;
 
-      // Cards
       const titleU = document.getElementById('cardTitleUpper');
       const titleA = document.getElementById('cardTitleAndrea');
       if (titleU) titleU.textContent = state.viewer === 'upper' ? '● Upper (Du)' : '● Upper';
@@ -1499,7 +1491,6 @@
       document.getElementById('cardDetailsAndrea').textContent = `4W-Trend: ${lA.ema.toFixed(2)} kg (${lostA >= 0 ? '-' : '+'}${Math.abs(lostA).toFixed(1)} kg)`;
       document.getElementById('barAndrea').style.width = `${pctA}%`;
 
-      // Check-in
       document.getElementById('checkInTitle').textContent = `Wochen-Check-in (${pProf.nickname})`;
       document.getElementById('weightInput').value = state.viewer === 'upper' ? lU.weight.toFixed(1) : lA.weight.toFixed(1);
       const dateInpEl = document.getElementById('dateInput');
@@ -1507,7 +1498,6 @@
         dateInpEl.value = getDefaultNextDateIso(state.logs[state.viewer]);
       }
 
-      // Feed
       document.getElementById('feedContainer').innerHTML = state.feed.map(f => `
         <div style="background:#020617; border:1px solid #1e293b; border-radius:10px; padding:8px; font-size:11px;">
           <div style="display:flex; justify-content:space-between; font-weight:bold; color:#f8fafc;">
@@ -1518,7 +1508,6 @@
         </div>
       `).join('');
 
-      // Settings inputs
       const diffU = (state.profiles.upper.start - state.profiles.upper.target).toFixed(1).replace('.', ',');
       const diffA = (state.profiles.andrea.start - state.profiles.andrea.target).toFixed(1).replace('.', ',');
       const lblGoalU = document.getElementById('labelGoalU');
@@ -1530,7 +1519,6 @@
       const maxWInput = document.getElementById('setMaxWeeks');
       if (maxWInput) maxWInput.value = state.maxVisibleWeeks || 8;
 
-      // Days grid
       document.getElementById('daysGrid').innerHTML = days.map(d => `
         <button onclick="state.weighDay='${d}';save();syncToCloud('settings');render();" style="background:${state.weighDay===d?'#10b981':'#020617'}; border:1px solid #1e293b; color:${state.weighDay===d?'#020617':'#94a3b8'}; padding:6px; border-radius:8px; font-size:10px; font-weight:bold; cursor:pointer;">${d}</button>
       `).join('');
@@ -1555,7 +1543,7 @@
           theme_color: '#020617',
           orientation: 'portrait',
           icons: [
-            { src: dirUrl + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            { src: dirUrl + 'icon-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
         };
         const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
@@ -1706,7 +1694,6 @@
         });
         if (!res.ok) return false;
 
-        // Bei Check-in oder Joker: Edge Function anstoßen, damit der Partner sofort eine Push-Nachricht erhält
         if (eventType === 'checkin' || eventType === 'joker') {
           const actorName = state.profiles[state.viewer]?.nickname || state.viewer;
           const title = eventType === 'joker'
@@ -1794,3 +1781,6 @@
   </script>
 </body>
 </html>
+```
+
+*(Wichtiger Schnell-Check auf GitHub: Schau im `fatletics`-Repository kurz in die Dateiliste – falls die hochgeladene Bilddatei dort `watermarked_img_....jpg` statt `icon-512.png` heißt, einfach auf die Datei klicken → **Stift-Symbol (Rename)** → exakt in `icon-512.png` umbenennen!)*
