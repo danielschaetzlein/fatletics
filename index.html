@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fatletics" />
+  <title>Fatletics – Upper & Örki</title>
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #020617;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 90px;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 420px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .switcher {
+      display: flex;
+      background: #020617;
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    .switcher button {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .switcher button.active-upper {
+      background: #059669;
+      color: #ffffff;
+    }
+    .switcher button.active-andrea {
+      background: #0891b2;
+      color: #ffffff;
+    }
+    .badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge-fire {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-shield {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mountain-card {
+      background: linear-gradient(180deg, #0f172a 0%, #064e3b 50%, #0f172a 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mountain-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .mountain-header h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .mountain-header span {
+      font-size: 11px;
+      color: #34d399;
+      font-weight: 600;
+    }
+    .mountain-stats {
+      text-align: right;
+    }
+    .mountain-stats .pct {
+      font-size: 22px;
+      font-weight: 800;
+      color: #34d399;
+    }
+    .mountain-stats .sub {
+      font-size: 10px;
+      color: #cbd5e1;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .user-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .user-box .title {
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+    .user-box .weight {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .user-box .details {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .stepper-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stepper-btn {
+      width: 40px;
+      height: 40px;
+      background: #1e293b;
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .stepper-input {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      width: 80px;
+    }
+    .tags-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .tag-btn {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: left;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag-btn.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      border: none;
+      border-radius: 12px;
+      color: #020617;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 12px;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .reward-item {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .reward-item.unlocked {
+      background: rgba(6, 78, 59, 0.3);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+    }
+    .nav-container {
+      width: 100%;
+      max-width: 420px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 8px;
+      text-align: center;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+    }
+    .nav-btn.active {
+      color: #34d399;
+    }
+    .nav-btn.active span.icon {
+      background: rgba(16, 185, 129, 0.2);
+      border-radius: 99px;
+      padding: 2px 12px;
+    }
+    .tab-content {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-content.hidden {
+      display: none;
+    }
+    .banner {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 11px;
+      color: #a7f3d0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    input[type="text"], input[type="number"]:not(.stepper-input), select {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      color: #ffffff;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <!-- EINMALIGE GERÄTE-PROFIL-AUSWAHL BEIM ERSTEN START -->
+  <div id="onboardingOverlay" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.96); backdrop-filter:blur(8px); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:360px; background:#0f172a; border:1px solid #334155; border-radius:20px; padding:22px; text-align:center; display:flex; flex-direction:column; gap:14px; box-shadow:0 20px 40px rgba(0,0,0,0.6);">
+      <div style="font-size:38px;">🍔💪</div>
+      <div>
+        <h2 style="font-size:18px; font-weight:800; color:#ffffff;">Willkommen bei Fatletics!</h2>
+        <p style="font-size:12px; color:#94a3b8; margin-top:4px; line-height:1.4;">
+          Wähle einmalig aus, wem dieses Smartphone gehört – deine Check-ins und Push-Benachrichtigungen werden dann automatisch diesem Profil zugeordnet:
+        </p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+        <button onclick="selectDeviceProfile('upper')" style="background:linear-gradient(135deg, #10b981, #059669); border:none; border-radius:14px; padding:14px; color:#020617; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.35);">
+          🙋‍♂️ Ich bin Upper
+        </button>
+        <button onclick="selectDeviceProfile('andrea')" style="background:linear-gradient(135deg, #22d3ee, #0891b2); border:none; border-radius:14px; padding:14px; color:#020617; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(6,182,212,0.35);">
+          🙋‍♀️ Ich bin Andrea (Örki)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrapper">
+    <!-- HEADER -->
+    <header>
+      <div class="top-row">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:20px;">🍔</span>
+          <div>
+            <div style="font-size:14px; font-weight:800; color:#ffffff; letter-spacing:0.3px;">FATLETICS</div>
+            <div id="deviceOwnerSubtitle" style="font-size:10px; font-weight:700; color:#34d399;">● Profil: Upper</div>
+          </div>
+        </div>
+        <div class="badges">
+          <div id="streakBadge" class="badge-fire">🔥 152 Wo.</div>
+          <div id="jokerBadge" class="badge-shield" onclick="showBanner('Schild-Joker 🛡️', 'Ihr habt jeweils 2 Joker für Urlaubs- oder Aussetz-Wochen. Beim Einlösen wird euer Vorwochengewicht fortgeschrieben und der Streak läuft weiter. Alle 4 geloggten Wochen lädt sich 1 Joker automatisch wieder auf!')">🛡️ 2 Joker</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FEEDBACK BANNER -->
+    <div id="bannerBox" class="banner" style="display: none;">
+      <div>
+        <strong id="bannerTitle" style="display: block; margin-bottom: 2px;"></strong>
+        <span id="bannerText"></span>
+      </div>
+      <button onclick="document.getElementById('bannerBox').style.display='none'" style="background:none;border:none;color:#fff;cursor:pointer;font-weight:bold;">✕</button>
+    </div>
+
+    <!-- TAB 1: DUO-TRACKER -->
+    <div id="tab-expedition" class="tab-content">
+      <!-- ZEITVERLAUFS-DIAGRAMM (WER WANN WIE VIEL GEWOGEN HAT) -->
+      <div class="mountain-card">
+        <div class="mountain-header">
+          <div>
+            <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">FATLETICS • Gewichtsverlauf</span>
+            <h2>Upper & Örki (kg-Kurven)</h2>
+          </div>
+          <div id="cloudStatusPill" style="font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.25); color: #94a3b8;">
+            📱 Lokal
+          </div>
+        </div>
+        <div id="svgContainer" style="width: 100%; height: 175px; background: rgba(2, 6, 23, 0.65); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 12px; padding: 6px; touch-action: pan-y; cursor: grab; user-select: none;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #cbd5e1; margin-top: 8px; background: rgba(2,6,23,0.5); padding: 6px 8px; border-radius: 8px; gap: 4px; flex-wrap: wrap;">
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <span style="color: #34d399; font-weight: 700;">● Upper</span>
+            <span style="color: #22d3ee; font-weight: 700;">● Örki</span>
+          </div>
+          <div id="windowNavBox" style="display: flex; align-items: center; gap: 4px; color: #94a3b8;">
+            <button onclick="shiftChartWindow(-1)" style="background:#1e293b; border:none; color:#f8fafc; border-radius:5px; padding:2px 5px; font-size:10px; cursor:pointer;">◀</button>
+            <span id="windowRangeLabel" style="font-weight: 700; color: #cbd5e1; font-size: 9.5px;">W1–W6</span>
+            <button onclick="shiftChartWindow(1)" style="background:#1e293b; border:none; color:#f8fafc; border-radius:5px; padding:2px 5px; font-size:10px; cursor:pointer;">▶</button>
+          </div>
+          <div style="display: flex; gap: 4px; align-items: center;">
+            <button id="toggleAllYearsBtn" onclick="toggleShowAllYears()" style="background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.25); color: #94a3b8; border-radius: 6px; padding: 2px 6px; font-size: 9.5px; font-weight: 700; cursor: pointer;">🌍 Alle</button>
+            <button id="toggleValuesBtn" onclick="toggleChartValues()" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; border-radius: 6px; padding: 2px 6px; font-size: 9.5px; font-weight: 700; cursor: pointer;">📊 Werte</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATUS KARTEN -->
+      <div class="grid-2">
+        <div class="user-box">
+          <div class="title">
+            <span id="cardTitleUpper" style="color: #34d399;">● Upper (Du)</span>
+            <span id="cardPctUpper" style="background: rgba(16,185,129,0.2); padding: 1px 6px; border-radius: 99px; font-size: 10px;">27%</span>
+          </div>
+          <div>
+            <div id="cardWeightUpper" class="weight">84,9 kg</div>
+            <div id="cardDetailsUpper" class="details">4W-Trend: 85,2 kg (-1,1 kg)</div>
+          </div>
+          <div class="progress-track"><div id="barUpper" class="progress-fill" style="width: 27%; background: #10b981;"></div></div>
+        </div>
+
+        <div class="user-box">
+          <div class="title">
+            <span id="cardTitleAndrea" style="color: #06b6d4;">● Andrea (Örki)</span>
+            <span id="cardPctAndrea" style="background: rgba(6,182,212,0.2); padding: 1px 6px; border-radius: 99px; font-size: 10px;">11%</span>
+          </div>
+          <div>
+            <div id="cardWeightAndrea" class="weight">74,2 kg</div>
+            <div id="cardDetailsAndrea" class="details">4W-Trend: 74,40 kg (-13,8 kg)</div>
+          </div>
+          <div class="progress-track"><div id="barAndrea" class="progress-fill" style="width: 11%; background: #06b6d4;"></div></div>
+        </div>
+      </div>
+
+      <!-- CHECK-IN -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 id="checkInTitle" style="font-size: 13px; font-weight: 700;">Wochen-Check-in (Upper)</h3>
+          <input id="dateInput" type="date" style="width: auto; padding: 5px 8px; background: #020617; border: 1px solid #334155; border-radius: 8px; color: #34d399; font-weight: 700; font-size: 11px;" />
+        </div>
+
+        <div class="stepper-box">
+          <button class="stepper-btn" onclick="stepWeight(-0.1)">−</button>
+          <div style="text-align: center;">
+            <div style="display: flex; align-items: baseline; justify-content: center; gap: 4px;">
+              <input id="weightInput" type="number" step="0.1" value="84.8" class="stepper-input" />
+              <span style="font-size: 12px; font-weight: bold; color: #94a3b8;">kg</span>
+            </div>
+            <span style="font-size: 10px; color: #94a3b8;">1× pro Woche wiegen</span>
+          </div>
+          <button class="stepper-btn" onclick="stepWeight(0.1)">+</button>
+        </div>
+
+        <div class="tags-grid" id="tagsGrid"></div>
+
+        <div style="display: flex; gap: 6px;">
+          <input id="noteInput" type="text" placeholder="Kurzer Team-Kommentar (optional)..." />
+          <button class="primary-btn" onclick="submitCheckIn()" style="white-space: nowrap;">Woche loggen</button>
+        </div>
+
+        <div id="overwriteConfirmBox" style="display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 12px; padding: 10px; font-size: 11px; color: #fef3c7; flex-direction: column; gap: 8px;">
+          <div id="overwriteConfirmText" style="line-height: 1.4;"></div>
+          <div style="display: flex; gap: 6px;">
+            <button onclick="confirmOverwriteEntry()" style="flex: 1; background: #f59e0b; border: none; color: #020617; font-weight: 800; padding: 7px 10px; border-radius: 8px; font-size: 11px; cursor: pointer;">✅ Ja, aktualisieren</button>
+            <button onclick="cancelOverwriteEntry()" style="background: #1e293b; border: 1px solid #334155; color: #cbd5e1; font-weight: 700; padding: 7px 10px; border-radius: 8px; font-size: 11px; cursor: pointer;">Abbrechen</button>
+          </div>
+        </div>
+
+        <button id="jokerActionBtn" onclick="useJokerWeek()" style="width: 100%; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; padding: 9px 12px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+          🛡️ Joker einsetzen (Woche aussetzen & Vorwochengewicht übernehmen)
+        </button>
+      </div>
+
+      <!-- LOGBUCH -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="font-size: 13px; font-weight: 700;">🤝 Team-Logbuch & Hype</h3>
+          <button onclick="sendPing()" style="background: rgba(6,182,212,0.2); border: 1px solid rgba(6,182,212,0.4); color: #22d3ee; padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 700; cursor: pointer;">🔔 Wochen-Ping</button>
+        </div>
+        <div id="feedContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TRENDS -->
+    <div id="tab-trends" class="tab-content" style="display: none;">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="font-size: 13px; font-weight: 700;">📈 4-Wochen-Trend (EMA-4)</h3>
+          <div class="switcher">
+            <button onclick="setChartMode('coop')" id="cBtnCoop" class="active-upper" style="padding: 4px 8px;">Koop (%)</button>
+            <button onclick="setChartMode('upper')" id="cBtnUpper" style="padding: 4px 8px;">Upper</button>
+            <button onclick="setChartMode('andrea')" id="cBtnAndrea" style="padding: 4px 8px;">Örki</button>
+          </div>
+        </div>
+        <div id="chartContainer" style="width: 100%; height: 160px; background: #020617; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #94a3b8; touch-action: pan-y; cursor: grab; user-select: none;">Diagramm lädt...</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #94a3b8;">
+          <span>↔️ Nach links/rechts swipen zum Blättern</span>
+          <span id="trendWindowLabel" style="font-weight: 700; color: #cbd5e1;">W1–W6</span>
+        </div>
+        <p style="font-size: 10px; color: #94a3b8; line-height: 1.4;">
+          Der geglättete 4-Wochen-Trend (<code style="color:#34d399">k = 0,4</code>) fängt kurzfristige Wassereinlagerungen nach Feiern oder Stress im Gewebe ab.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 13px; font-weight: 700;" id="historyTitle">Wochen-Historie</h3>
+        <div id="historyContainer" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ZIELE & INFO -->
+    <div id="tab-settings" class="tab-content" style="display: none;">
+      <div class="card">
+        <h3 style="font-size: 13px; font-weight: 700;">⚙️ Ziele & Einstellungen</h3>
+        <div style="font-size: 11px; color: #94a3b8;">Gemeinsamer Wiegetag:</div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;" id="daysGrid"></div>
+
+        <div style="background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 10px;">
+          <div>
+            <div style="font-size: 11px; font-weight: 700; color: #f8fafc;">Max. angezeigte Wochen im Diagramm</div>
+            <div style="font-size: 10px; color: #94a3b8;">Ältere Wochen per Swipe nach links/rechts erreichbar</div>
+          </div>
+          <input id="setMaxWeeks" type="number" min="3" max="52" value="8" onchange="updateGoals()" style="width: 64px; text-align: center; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px; color: #34d399; font-weight: 800; font-size: 13px;" />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+          <div style="background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <div>
+              <div id="labelGoalU" style="font-size: 11px; font-weight: 700; color: #34d399;">Zielgewicht Upper (-4,0 kg)</div>
+              <div style="font-size: 10px; color: #94a3b8;">Startwert: 86,0 kg (Woche 1)</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <input id="setTargetU" type="number" step="0.1" onchange="updateGoals()" style="width: 72px; text-align: center; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px; color: #34d399; font-weight: 800; font-size: 13px;" />
+              <span style="font-size: 11px; color: #94a3b8; font-weight: 700;">kg</span>
+            </div>
+          </div>
+
+          <div style="background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <div>
+              <div id="labelGoalA" style="font-size: 11px; font-weight: 700; color: #22d3ee;">Zielgewicht Andrea / Örki (-16,0 kg)</div>
+              <div style="font-size: 10px; color: #94a3b8;">Startwert: 88,0 kg (Woche 1)</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <input id="setTargetA" type="number" step="0.1" onchange="updateGoals()" style="width: 72px; text-align: center; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px; color: #22d3ee; font-weight: 800; font-size: 13px;" />
+              <span style="font-size: 11px; color: #94a3b8; font-weight: 700;">kg</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="loadMultiYearTestData()" style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.35); color: #22d3ee; padding: 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; margin-top: 8px;">🧪 3-Jahres-Testdaten laden (2024–2026)</button>
+        <button onclick="resetApp()" style="background: #1e293b; border: none; color: #f8fafc; padding: 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; margin-top: 6px;">🔄 Auf Woche 1 zurücksetzen</button>
+      </div>
+
+      <!-- CLOUD-SYNC & PUSH-BENACHRICHTIGUNGEN -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="font-size: 13px; font-weight: 700;">☁️ Team-Sync & Push-Alarme</h3>
+          <span id="pushStatusBadge" style="font-size: 10px; font-weight: 700; color: #94a3b8;">Push: Aus</span>
+        </div>
+        <p style="font-size: 10px; color: #94a3b8; line-height: 1.4;">
+          Verbindet euer gemeinsames Team-Konto (<strong>Upper & Örki</strong>) für Live-Synchronisation und automatische Push-Benachrichtigungen:
+          <br>• <strong>Sofort-Push</strong>, sobald der andere eincheckt
+          <br>• <strong>20:00 Uhr Erinnerung</strong> am Vortag eures Wiegetags
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <input id="cfgSupabaseUrl" type="text" placeholder="Supabase Project URL (https://xyz.supabase.co)" />
+          <input id="cfgSupabaseKey" type="text" placeholder="Supabase Anon Public Key (eyJ...)" />
+          <div style="display: flex; gap: 6px;">
+            <input id="cfgTeamPin" type="text" placeholder="Euer Team-Code / PIN (z. B. fatletics2026)" style="flex: 1;" />
+            <button onclick="saveCloudConfig()" class="primary-btn" style="padding: 8px 12px; white-space: nowrap;">Verbinden</button>
+          </div>
+          <input id="cfgVapidKey" type="text" placeholder="Web-Push VAPID Public Key (für Sperrbildschirm-Push)" />
+        </div>
+
+        <button id="enablePushBtn" onclick="enablePushNotifications()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; padding: 10px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;">
+          🔔 Push-Benachrichtigungen auf diesem Handy aktivieren
+        </button>
+
+        <div style="border-top: 1px solid #1e293b; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #94a3b8;">
+          <span id="settingsDeviceInfo">Dieses Handy ist verknüpft mit: <strong style="color:#f8fafc;">Upper</strong></span>
+          <button onclick="reopenDeviceSelection()" style="background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 700; cursor: pointer;">Profil wechseln</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 13px; font-weight: 700;">⚖️ IT-Recht & Datenschutz</h3>
+        <p style="font-size: 10px; color: #94a3b8; line-height: 1.4;">
+          Konform mit DSGVO (Art. 9 Gesundheitsdaten) durch lokalen Gerätespeicher (<code style="color:#34d399">localStorage</code>) und verschlüsselten Team-Code-Sync.
+        </p>
+      </div>
+    </div>
+  </div>
+
+      <!-- NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="nav-container">
+      <button onclick="switchTab('expedition')" id="navExp" class="nav-btn active">
+        <span class="icon">🍔</span>
+        <span>Fatletics</span>
+      </button>
+      <button onclick="switchTab('trends')" id="navTrd" class="nav-btn">
+        <span class="icon">📈</span>
+        <span>4W-Trend</span>
+      </button>
+      <button onclick="switchTab('settings')" id="navSet" class="nav-btn">
+        <span class="icon">⚙️</span>
+        <span>Ziele & Info</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'fatletics_app_v1';
+    const CLOUD_CFG_KEY = 'fatletics_cloud_cfg_v1';
+    const DEVICE_OWNER_KEY = 'fatletics_device_owner_v1';
+    const tags = [
+      { id: 'sport', emoji: '🏃', label: 'Sport / Muskelkater' },
+      { id: 'water', emoji: '💧', label: 'Top Wasser / Routine' },
+      { id: 'salty', emoji: '🍕', label: 'Feier / Salzig / Auswärts' },
+      { id: 'burger', emoji: '🍔', label: 'Super-Tuber-Fettfress-Woche' },
+      { id: 'sleep', emoji: '😴', label: 'Stress / Wenig Schlaf' }
+    ];
+    const SPECIAL_TAGS = {
+      joker: { emoji: '🛡️', label: 'Joker-Woche (Ausgesetzt / Vorwochengewicht)' }
+    };
+    const days = ['Montagmorgen', 'Mittwochmorgen', 'Freitagmorgen', 'Samstagmorgen', 'Sonntagmorgen'];
+
+    function generateMultiYearLogs() {
+      const upperLogs = [];
+      const andreaLogs = [];
+      const start = new Date('2024-01-07T12:00:00');
+      const end = new Date('2026-11-29T12:00:00');
+      const totalWeeks = Math.round((end - start) / (7 * 24 * 60 * 60 * 1000));
+      const tagCycle = ['water', 'sport', 'water', 'salty', 'sport', 'sleep', 'water', 'burger'];
+
+      let idx = 0;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) {
+        const iso = d.toISOString().split('T')[0];
+        const de = formatDateDE(iso);
+        const progress = idx / Math.max(1, totalWeeks);
+        const month = d.getMonth();
+
+        // Realistische saisonale Wellen + stetiger Fortschritt (Upper: 86.0 -> 82.6, Andrea: 88.0 -> 74.2)
+        const seasonalWaveU = Math.sin(idx * 0.45) * 0.45 + (month === 11 ? 0.55 : 0) - (month === 5 || month === 6 ? 0.25 : 0);
+        const seasonalWaveA = Math.cos(idx * 0.38) * 0.65 + (month === 11 ? 0.75 : 0) - (month === 5 || month === 6 ? 0.35 : 0);
+
+        const weightU = idx === 0
+          ? 86.0
+          : Number((86.0 - progress * 3.4 + seasonalWaveU).toFixed(1));
+        const weightA = idx === 0
+          ? 88.0
+          : Number((88.0 - progress * 13.8 + seasonalWaveA).toFixed(1));
+
+        const tagU = idx === 0 ? 'water' : tagCycle[idx % tagCycle.length];
+        const tagA = idx === 0 ? 'water' : tagCycle[(idx + 3) % tagCycle.length];
+
+        upperLogs.push({ date: iso, week: de, weight: weightU, tag: tagU });
+        andreaLogs.push({ date: iso, week: de, weight: weightA, tag: tagA });
+        idx++;
+      }
+      return { upper: upperLogs, andrea: andreaLogs };
+    }
+
+    const INITIAL_MULTI_YEAR_LOGS = generateMultiYearLogs();
+
+    let state = {
+      viewer: 'upper',
+      tab: 'expedition',
+      chartMode: 'coop',
+      selectedTag: null,
+      weighDay: 'Sonntagmorgen',
+      maxVisibleWeeks: 8,
+      showChartValues: true,
+      showAllYears: false,
+      chartOffset: null, // null = automatisch die aktuellsten Wochen anzeigen
+      streak: INITIAL_MULTI_YEAR_LOGS.upper.length,
+      jokers: { upper: 2, andrea: 2 },
+      weeksSinceJokerRefill: { upper: 0, andrea: 0 },
+      profiles: {
+        upper: { name: 'Upper', nickname: 'Upper', start: 86.0, target: 82.0 },
+        andrea: { name: 'Andrea (Örki)', nickname: 'Örki', start: 88.0, target: 72.0 }
+      },
+      logs: INITIAL_MULTI_YEAR_LOGS,
+      rewards: [
+        { pct: 25, text: 'Gemeinsamer Grill- oder Kochabend 🥗🔥' },
+        { pct: 50, text: 'Ausflug oder gemeinsam Essen gehen 🎬⛰️' },
+        { pct: 75, text: 'Entspannter Wellness- & Sauna-Tag 🧖‍♀️🧖‍♂️' },
+        { pct: 100, text: 'Großes Gipfel-Event & Wunsch-Dinner 🏆🥂' }
+      ],
+      feed: [
+        { name: 'Andrea (Örki)', time: '29.11.2026', text: 'Örki hat ihren Check-in vom 29.11.2026 geloggt (-13,8 kg seit Start 2024)!', reactions: { fire: 5, muscle: 4 } },
+        { name: 'Upper', time: '29.11.2026', text: 'Starker Langzeit-Trend über 2024, 2025 und 2026 – fast am Zielgewicht!', reactions: { fire: 4, muscle: 5 } }
+      ]
+    };
+
+    function formatDateDE(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr || '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function formatShortDate(isoOrDeStr) {
+      const de = isoOrDeStr && isoOrDeStr.includes('-') ? formatDateDE(isoOrDeStr) : (isoOrDeStr || '');
+      const parts = de.split('.');
+      if (parts.length === 3) {
+        return `${parts[0]}.${parts[1]}.${parts[2].slice(-2)}`;
+      }
+      return de;
+    }
+
+    function getDefaultNextDateIso(uLogs) {
+      if (uLogs && uLogs.length > 0) {
+        const last = uLogs[uLogs.length - 1];
+        if (last.date && last.date.includes('-')) {
+          const d = new Date(last.date + 'T12:00:00');
+          if (!isNaN(d.getTime())) {
+            d.setDate(d.getDate() + 7);
+            return d.toISOString().split('T')[0];
+          }
+        }
+      }
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function load() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+          if (!state.maxVisibleWeeks || state.maxVisibleWeeks < 3) state.maxVisibleWeeks = 8;
+        }
+        const savedOwner = localStorage.getItem(DEVICE_OWNER_KEY);
+        if (savedOwner === 'upper' || savedOwner === 'andrea') {
+          state.viewer = savedOwner;
+        }
+      } catch(e) {}
+    }
+
+    function checkDeviceOnboarding() {
+      try {
+        const savedOwner = localStorage.getItem(DEVICE_OWNER_KEY);
+        const overlay = document.getElementById('onboardingOverlay');
+        if (!savedOwner && overlay) {
+          overlay.style.display = 'flex';
+        }
+      } catch (e) {}
+    }
+
+    function selectDeviceProfile(ownerKey) {
+      try { localStorage.setItem(DEVICE_OWNER_KEY, ownerKey); } catch (e) {}
+      state.viewer = ownerKey;
+      const overlay = document.getElementById('onboardingOverlay');
+      if (overlay) overlay.style.display = 'none';
+      save();
+      render();
+      showBanner(`Willkommen, ${state.profiles[ownerKey].nickname}! 🎉`, 'Dieses Smartphone ist jetzt fest mit deinem Profil verknüpft.');
+    }
+
+    function reopenDeviceSelection() {
+      const overlay = document.getElementById('onboardingOverlay');
+      if (overlay) overlay.style.display = 'flex';
+    }
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    }
+
+    function getWindowSliceBounds(totalCount) {
+      const maxW = Math.max(3, Math.min(52, parseInt(state.maxVisibleWeeks, 10) || 8));
+      const maxOffset = Math.max(0, totalCount - maxW);
+      let startIdx = (state.chartOffset === null || state.chartOffset === undefined)
+        ? maxOffset
+        : Math.max(0, Math.min(maxOffset, state.chartOffset));
+      const endIdx = Math.min(totalCount, startIdx + maxW);
+      return { startIdx, endIdx, maxW, maxOffset };
+    }
+
+    function shiftChartWindow(delta) {
+      const totalCount = Math.max(state.logs.upper.length, state.logs.andrea.length);
+      const { startIdx, maxOffset } = getWindowSliceBounds(totalCount);
+      const nextOffset = Math.max(0, Math.min(maxOffset, startIdx + delta));
+      state.chartOffset = (nextOffset === maxOffset) ? null : nextOffset;
+      render();
+    }
+
+    function bindSwipeGesture(elId) {
+      const el = document.getElementById(elId);
+      if (!el || el.dataset.swipeBound) return;
+      el.dataset.swipeBound = '1';
+      let startX = null;
+      let startOffset = 0;
+
+      const onStart = (clientX) => {
+        startX = clientX;
+        const totalCount = Math.max(state.logs.upper.length, state.logs.andrea.length);
+        startOffset = getWindowSliceBounds(totalCount).startIdx;
+      };
+
+      const onMove = (clientX) => {
+        if (startX === null) return;
+        const dx = clientX - startX;
+        const totalCount = Math.max(state.logs.upper.length, state.logs.andrea.length);
+        const { maxW, maxOffset } = getWindowSliceBounds(totalCount);
+        if (maxOffset <= 0) return;
+        const pxPerWeek = Math.max(14, (el.clientWidth || 280) / Math.max(4, maxW));
+        // Finger nach rechts ziehen (dx > 0) blättert in die Vergangenheit (kleinerer Index)
+        const weekDelta = Math.round(-dx / pxPerWeek);
+        const nextOffset = Math.max(0, Math.min(maxOffset, startOffset + weekDelta));
+        const currentStart = getWindowSliceBounds(totalCount).startIdx;
+        if (nextOffset !== currentStart) {
+          state.chartOffset = (nextOffset === maxOffset) ? null : nextOffset;
+          if (state.tab === 'trends') {
+            renderChart();
+          } else {
+            render();
+          }
+        }
+      };
+
+      const onEnd = () => { startX = null; };
+
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX);
+      }, { passive: true });
+      el.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          if (Math.abs(e.touches[0].clientX - startX) > 6 && e.cancelable) {
+            e.preventDefault();
+          }
+          onMove(e.touches[0].clientX);
+        }
+      }, { passive: false });
+      el.addEventListener('touchend', onEnd);
+      el.addEventListener('touchcancel', onEnd);
+
+      el.addEventListener('mousedown', (e) => onStart(e.clientX));
+      window.addEventListener('mousemove', (e) => { if (startX !== null) onMove(e.clientX); });
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    function calcEMA(logs, start) {
+      const k = 0.4;
+      let prev = logs.length ? logs[0].weight : start;
+      return logs.map((l, idx) => {
+        const ema = idx === 0 ? l.weight : Number((l.weight * k + prev * (1 - k)).toFixed(2));
+        prev = ema;
+        return { ...l, ema };
+      });
+    }
+
+    function switchViewer(v) {
+      selectDeviceProfile(v);
+    }
+
+    function switchTab(t) {
+      state.tab = t;
+      const tabKeys = ['expedition', 'trends', 'settings'];
+      const navIds = ['navExp', 'navTrd', 'navSet'];
+      tabKeys.forEach((tabKey, idx) => {
+        const tabEl = document.getElementById('tab-' + tabKey);
+        const navEl = document.getElementById(navIds[idx]);
+        if (tabEl) tabEl.style.display = (tabKey === t) ? 'flex' : 'none';
+        if (navEl) navEl.className = (tabKey === t) ? 'nav-btn active' : 'nav-btn';
+      });
+      render();
+    }
+
+    function toggleChartValues() {
+      if (state.showAllYears) {
+        state.showAllYears = false;
+        state.showChartValues = true;
+      } else {
+        const current = state.showChartValues !== undefined
+          ? state.showChartValues
+          : (state.showChartDates !== undefined ? state.showChartDates : true);
+        state.showChartValues = !current;
+      }
+      save();
+      render();
+    }
+
+    function toggleShowAllYears() {
+      state.showAllYears = !state.showAllYears;
+      save();
+      render();
+    }
+
+    function getEntryYear(entry) {
+      if (!entry) return '';
+      if (entry.date && entry.date.includes('-')) return entry.date.split('-')[0];
+      if (entry.week && entry.week.includes('.')) {
+        const parts = entry.week.split('.');
+        if (parts.length === 3) return parts[2];
+      }
+      return '';
+    }
+
+    function stepWeight(delta) {
+      const inp = document.getElementById('weightInput');
+      inp.value = Math.max(40, Math.min(200, (parseFloat(inp.value)||85) + delta)).toFixed(1);
+    }
+
+    function selectTag(id) {
+      state.selectedTag = (state.selectedTag === id) ? null : id;
+      renderTags();
+    }
+
+    function renderTags() {
+      document.getElementById('tagsGrid').innerHTML = tags.map((t, idx) => `
+        <button class="tag-btn ${state.selectedTag === t.id ? 'active' : ''}" onclick="selectTag('${t.id}')" style="${idx === tags.length - 1 && tags.length % 2 !== 0 ? 'grid-column: span 2;' : ''}">
+          <span>${t.emoji}</span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+    }
+
+    let pendingOverwrite = null;
+
+    function findExistingEntryIndex(uLogs, isoDate, formattedDate) {
+      return uLogs.findIndex(entry =>
+        (entry.date && entry.date === isoDate) ||
+        (entry.week && entry.week === formattedDate)
+      );
+    }
+
+    function applyCheckInEntry(isoDate, formattedDate, val, tagVal, customNote, existingIdx) {
+      const uLogs = state.logs[state.viewer];
+      const isUpdate = existingIdx >= 0;
+
+      if (isUpdate) {
+        uLogs[existingIdx] = {
+          ...uLogs[existingIdx],
+          date: isoDate,
+          week: formattedDate,
+          weight: val,
+          tag: tagVal
+        };
+      } else {
+        uLogs.push({ date: isoDate, week: formattedDate, weight: val, tag: tagVal });
+        uLogs.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        state.streak++;
+      }
+
+      // Falls der erste Chronik-Eintrag geändert wurde, Startgewicht sauber synchronisieren
+      if (uLogs.length > 0) {
+        state.profiles[state.viewer].start = uLogs[0].weight;
+      }
+
+      state.chartOffset = null;
+
+      // Alle 4 regulär neu geloggten Wochen lädt sich automatisch 1 Joker wieder auf (bis max. 2)
+      if (!state.jokers) state.jokers = { upper: 2, andrea: 2 };
+      if (!state.weeksSinceJokerRefill) state.weeksSinceJokerRefill = { upper: 0, andrea: 0 };
+      let refillNotice = '';
+      if (!isUpdate && state.jokers[state.viewer] < 2) {
+        state.weeksSinceJokerRefill[state.viewer] = (state.weeksSinceJokerRefill[state.viewer] || 0) + 1;
+        if (state.weeksSinceJokerRefill[state.viewer] >= 4) {
+          state.jokers[state.viewer]++;
+          state.weeksSinceJokerRefill[state.viewer] = 0;
+          refillNotice = ' (+1 Schild-Joker 🛡️ wieder aufgeladen!)';
+        }
+      }
+
+      const pProf = state.profiles[state.viewer];
+      const tObj = tagVal ? tags.find(t => t.id === tagVal) : null;
+      const tagSuffix = tObj ? ` (${tObj.emoji} ${tObj.label})` : '';
+      const totalDelta = Number((val - pProf.start).toFixed(1));
+      const deltaStr = totalDelta <= 0 ? `${totalDelta.toFixed(1)} kg` : `+${totalDelta.toFixed(1)} kg`;
+      const actionVerb = isUpdate ? `hat den Eintrag vom ${formattedDate} auf ${val.toFixed(1)} kg aktualisiert` : `hat den Wochen-Check-in vom ${formattedDate} geloggt`;
+      const autoSummary = `${pProf.nickname} ${actionVerb} (${deltaStr} seit Start)${tagSuffix}.`;
+      const finalFeedText = customNote ? `${autoSummary} – „${customNote}“` : autoSummary;
+
+      if (!Array.isArray(state.feed)) state.feed = [];
+      state.feed.unshift({
+        name: pProf.name,
+        time: formattedDate,
+        text: finalFeedText,
+        reactions: { fire: 1, muscle: 0 }
+      });
+
+      const noteInp = document.getElementById('noteInput');
+      if (noteInp) noteInp.value = '';
+      cancelOverwriteEntry();
+
+      save();
+      render();
+      syncToCloud('checkin', { actor: state.viewer, date: formattedDate, weight: val, isUpdate });
+      if (isUpdate) {
+        showBanner(`Eintrag vom ${formattedDate} aktualisiert ✏️`, `Das Gewicht wurde auf ${val.toFixed(1)} kg geändert und euer 4-Wochen-Trend neu berechnet.`);
+      } else {
+        showBanner(`Eintrag vom ${formattedDate} gespeichert! 🎉`, `Euer 4-Wochen-Trend wurde aktualisiert.${refillNotice}`);
+      }
+    }
+
+    function submitCheckIn() {
+      const val = parseFloat(document.getElementById('weightInput').value);
+      if (isNaN(val)) return;
+      const uLogs = state.logs[state.viewer];
+      const dateInp = document.getElementById('dateInput');
+      const isoDate = (dateInp && dateInp.value) ? dateInp.value : getDefaultNextDateIso(uLogs);
+      const formattedDate = formatDateDE(isoDate);
+      const noteInp = document.getElementById('noteInput');
+      const customNote = noteInp ? noteInp.value.trim() : '';
+
+      const existingIdx = findExistingEntryIndex(uLogs, isoDate, formattedDate);
+      if (existingIdx >= 0) {
+        const oldWeight = uLogs[existingIdx].weight;
+        pendingOverwrite = {
+          viewer: state.viewer,
+          existingIdx,
+          isoDate,
+          formattedDate,
+          val,
+          tagVal: state.selectedTag,
+          customNote
+        };
+        const confirmBox = document.getElementById('overwriteConfirmBox');
+        const confirmText = document.getElementById('overwriteConfirmText');
+        if (confirmBox && confirmText) {
+          confirmText.innerHTML = `⚠️ Für <strong>${state.profiles[state.viewer].nickname}</strong> existiert am <strong>${formattedDate}</strong> bereits ein Eintrag mit <strong>${oldWeight.toFixed(1)} kg</strong>. Möchtest du das Gewicht für dieses Datum auf <strong>${val.toFixed(1)} kg</strong> aktualisieren?`;
+          confirmBox.style.display = 'flex';
+        }
+        return;
+      }
+
+      applyCheckInEntry(isoDate, formattedDate, val, state.selectedTag, customNote, -1);
+    }
+
+    function confirmOverwriteEntry() {
+      if (!pendingOverwrite) return;
+      const p = pendingOverwrite;
+      state.viewer = p.viewer;
+      applyCheckInEntry(p.isoDate, p.formattedDate, p.val, p.tagVal, p.customNote, p.existingIdx);
+    }
+
+    function cancelOverwriteEntry() {
+      pendingOverwrite = null;
+      const confirmBox = document.getElementById('overwriteConfirmBox');
+      if (confirmBox) confirmBox.style.display = 'none';
+    }
+
+    function useJokerWeek() {
+      if (!state.jokers) state.jokers = { upper: 2, andrea: 2 };
+      const available = state.jokers[state.viewer] ?? 2;
+      if (available <= 0) {
+        showBanner('Kein Joker mehr übrig 🛡️', 'Nach 4 regulär geloggten Wochen lädt sich automatisch wieder 1 Schild-Joker auf!');
+        return;
+      }
+
+      const uLogs = state.logs[state.viewer];
+      const prevWeight = uLogs.length > 0 ? uLogs[uLogs.length - 1].weight : state.profiles[state.viewer].start;
+      const dateInp = document.getElementById('dateInput');
+      const isoDate = (dateInp && dateInp.value) ? dateInp.value : getDefaultNextDateIso(uLogs);
+      const formattedDate = formatDateDE(isoDate);
+      const noteInp = document.getElementById('noteInput');
+      const customNote = noteInp ? noteInp.value.trim() : '';
+
+      // Carry-Forward: Vorwochengewicht als regulären Datensatz mit tag 'joker' eintragen
+      uLogs.push({ date: isoDate, week: formattedDate, weight: prevWeight, tag: 'joker' });
+      state.jokers[state.viewer] = available - 1;
+      state.streak++;
+      state.chartOffset = null;
+
+      const pName = state.profiles[state.viewer].name;
+      const feedText = customNote
+        ? `🛡️ Joker-Woche (${formattedDate}): ${customNote}`
+        : `🛡️ ${pName} hat einen Schild-Joker eingelöst – Woche pausiert, Vorwochengewicht fortgeschrieben & Team-Streak geschützt!`;
+
+      state.feed.unshift({
+        name: pName,
+        time: formattedDate,
+        text: feedText,
+        reactions: { fire: 1, muscle: 1 }
+      });
+      if (noteInp) noteInp.value = '';
+
+      save();
+      render();
+      syncToCloud('joker', { actor: state.viewer, date: formattedDate, weight: prevWeight });
+      showBanner(`Schild-Joker eingelöst! 🛡️ (${state.jokers[state.viewer]} übrig)`, `Für den ${formattedDate} wurde dein Vorwochengewicht (${prevWeight.toFixed(1)} kg) fortgeschrieben – keine Lücke im Diagramm und euer Streak läuft weiter!`);
+    }
+
+    function showBanner(title, text) {
+      document.getElementById('bannerTitle').textContent = title;
+      document.getElementById('bannerText').textContent = text;
+      document.getElementById('bannerBox').style.display = 'flex';
+    }
+
+    function sendPing() {
+      state.feed.unshift({ name: state.profiles[state.viewer].name, time: 'Gerade eben', text: '🔔 Motivations-Gruss an das Team gesendet!', reactions: { fire: 1, muscle: 1 } });
+      save();
+      render();
+      showBanner('Wochen-Ping gesendet! 🚀', 'Dein Partner wurde motiviert.');
+    }
+
+    function setChartMode(m) {
+      state.chartMode = m;
+      ['coop','upper','andrea'].forEach(k => {
+        const btn = document.getElementById(`cBtn${k.charAt(0).toUpperCase()+k.slice(1)}`);
+        if (btn) btn.className = (k === m) ? 'active-upper' : '';
+      });
+      renderChart();
+    }
+
+    function renderChart() {
+      const uS = calcEMA(state.logs.upper, state.profiles.upper.start);
+      const aS = calcEMA(state.logs.andrea, state.profiles.andrea.start);
+      const container = document.getElementById('chartContainer');
+      if (!container) return;
+
+      const totalCount = Math.max(uS.length, aS.length);
+      const { startIdx, endIdx } = getWindowSliceBounds(totalCount);
+      const trendWinLbl = document.getElementById('trendWindowLabel');
+      const refLogsForTrend = (state.chartMode === 'andrea') ? aS : uS;
+      const firstTrendEntry = refLogsForTrend[startIdx];
+      const lastTrendEntry = refLogsForTrend[Math.max(startIdx, endIdx - 1)];
+      if (trendWinLbl && firstTrendEntry && lastTrendEntry) {
+        trendWinLbl.textContent = `${firstTrendEntry.week} – ${lastTrendEntry.week}`;
+      }
+      
+      let html = `<svg viewBox="0 0 320 155" style="width:100%; height:100%;">`;
+      html += `<line x1="34" y1="18" x2="34" y2="128" stroke="#334155" stroke-width="1"/>`;
+      html += `<line x1="34" y1="128" x2="305" y2="128" stroke="#334155" stroke-width="1"/>`;
+
+      if (state.chartMode === 'coop') {
+        const goalU = Math.max(0.1, state.profiles.upper.start - state.profiles.upper.target);
+        const goalA = Math.max(0.1, state.profiles.andrea.start - state.profiles.andrea.target);
+        const visibleU = uS.slice(startIdx, endIdx);
+        const stepX = visibleU.length > 1 ? 250 / (visibleU.length - 1) : 45;
+        const labelStep = Math.max(1, Math.ceil(visibleU.length / 4));
+
+        visibleU.forEach((u, localIdx) => {
+          const globalIdx = startIdx + localIdx;
+          const a = aS[globalIdx] || aS[aS.length - 1];
+          const pU = Math.max(0, Math.min(100, ((state.profiles.upper.start - u.ema) / goalU) * 100));
+          const pA = a ? Math.max(0, Math.min(100, ((state.profiles.andrea.start - a.ema) / goalA) * 100)) : 0;
+          const x = 44 + localIdx * stepX;
+          const yU = 122 - (pU / 100) * 95;
+          const yA = 122 - (pA / 100) * 95;
+
+          if (localIdx > 0) {
+            const prevU = visibleU[localIdx - 1];
+            const prevPU = Math.max(0, Math.min(100, ((state.profiles.upper.start - prevU.ema) / goalU) * 100));
+            const prevA = aS[globalIdx - 1] || a;
+            const prevPA = prevA ? Math.max(0, Math.min(100, ((state.profiles.andrea.start - prevA.ema) / goalA) * 100)) : 0;
+            const px = 44 + (localIdx - 1) * stepX;
+            html += `<line x1="${px}" y1="${122 - (prevPU / 100) * 95}" x2="${x}" y2="${yU}" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>`;
+            html += `<line x1="${px}" y1="${122 - (prevPA / 100) * 95}" x2="${x}" y2="${yA}" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>`;
+          }
+          html += `<circle cx="${x}" cy="${yU}" r="4" fill="#10b981"/>`;
+          html += `<circle cx="${x}" cy="${yA}" r="4" fill="#06b6d4"/>`;
+          if (localIdx % labelStep === 0 || localIdx === visibleU.length - 1) {
+            html += `<text x="${x}" y="144" text-anchor="middle" fill="#94a3b8" font-size="7.5">${formatShortDate(u.date || u.week)}</text>`;
+          }
+        });
+      } else {
+        const userKey = state.chartMode;
+        const fullTarget = userKey === 'upper' ? uS : aS;
+        const target = fullTarget.slice(startIdx, endIdx);
+        const col = userKey === 'upper' ? '#10b981' : '#06b6d4';
+        // Globale Skala über alle bisherigen Einträge + Zielgewicht berechnen, damit die Y-Achse beim Swipen stabil bleibt
+        const allUserWeights = fullTarget.map(d => d.weight).concat(fullTarget.map(d => d.ema));
+        allUserWeights.push(state.profiles[userKey].target);
+        const minW = (allUserWeights.length ? Math.min(...allUserWeights) : 75) - 0.5;
+        const maxW = (allUserWeights.length ? Math.max(...allUserWeights) : 90) + 0.5;
+        const span = Math.max(1, maxW - minW);
+        const stepX = target.length > 1 ? 250 / (target.length - 1) : 45;
+        const labelStep = Math.max(1, Math.ceil(target.length / 4));
+
+        const yGoalTrend = 22 + ((maxW - state.profiles[userKey].target) / span) * 98;
+        html += `<line x1="34" y1="${yGoalTrend}" x2="305" y2="${yGoalTrend}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.75"/>`;
+
+        target.forEach((item, localIdx) => {
+          const x = 44 + localIdx * stepX;
+          const yRaw = 22 + ((maxW - item.weight) / span) * 98;
+          const yEma = 22 + ((maxW - item.ema) / span) * 98;
+          if (localIdx > 0) {
+            const px = 44 + (localIdx - 1) * stepX;
+            const pyRaw = 22 + ((maxW - target[localIdx - 1].weight) / span) * 98;
+            const pyEma = 22 + ((maxW - target[localIdx - 1].ema) / span) * 98;
+            html += `<line x1="${px}" y1="${pyRaw}" x2="${x}" y2="${yRaw}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+            html += `<line x1="${px}" y1="${pyEma}" x2="${x}" y2="${yEma}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+          }
+          html += `<circle cx="${x}" cy="${yRaw}" r="3.5" fill="#94a3b8"/>`;
+          html += `<circle cx="${x}" cy="${yEma}" r="4.5" fill="${col}"/>`;
+          if (localIdx % labelStep === 0 || localIdx === target.length - 1) {
+            html += `<text x="${x}" y="144" text-anchor="middle" fill="#94a3b8" font-size="7.5">${formatShortDate(item.date || item.week)}</text>`;
+          }
+          if (localIdx === target.length - 1) {
+            const lbl = `${item.ema.toFixed(1)}kg`;
+            html += `<text x="${x - 8}" y="${Math.max(16, yEma - 8)}" text-anchor="end" fill="${col}" font-size="9" font-weight="bold">${lbl}</text>`;
+          }
+        });
+      }
+      html += `</svg>`;
+      container.innerHTML = html;
+
+      // Wochen-Historie Liste aktualisieren
+      const histUser = state.chartMode === 'andrea' ? 'andrea' : (state.chartMode === 'upper' ? 'upper' : state.viewer);
+      const histSeries = histUser === 'upper' ? uS : aS;
+      const histTitle = document.getElementById('historyTitle');
+      if (histTitle) histTitle.textContent = `Verlaufs-Historie (${state.profiles[histUser].name})`;
+      const histEl = document.getElementById('historyContainer');
+      if (histEl) {
+        histEl.innerHTML = [...histSeries].reverse().map(item => {
+          const tObj = item.tag ? (tags.find(t => t.id === item.tag) || SPECIAL_TAGS[item.tag]) : null;
+          const emojiDisp = tObj ? tObj.emoji : '⚖️';
+          const labelDisp = tObj ? tObj.label : 'Normale Woche (ohne Besonderheit)';
+          const wDisp = `${item.weight.toFixed(1)} kg`;
+          const emaDisp = `${item.ema.toFixed(2)} kg`;
+          const fullDateDisp = item.date ? formatDateDE(item.date) : item.week;
+          return `
+            <div style="background:#020617; border:1px solid #1e293b; border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+              <div>
+                <strong style="color:#f8fafc;">${emojiDisp} ${fullDateDisp}</strong>
+                <div style="color:#94a3b8; font-size:10px;">${labelDisp}</div>
+              </div>
+              <div style="text-align:right;">
+                <strong style="color:#ffffff;">${wDisp}</strong>
+                <div style="color:#34d399; font-size:10px;">4W-Trend: ${emaDisp}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateGoals() {
+      state.profiles.upper.start = state.logs.upper.length ? state.logs.upper[0].weight : 86.0;
+      state.profiles.upper.target = parseFloat(document.getElementById('setTargetU').value) || 82.0;
+      state.profiles.andrea.start = state.logs.andrea.length ? state.logs.andrea[0].weight : 88.0;
+      state.profiles.andrea.target = parseFloat(document.getElementById('setTargetA').value) || 72.0;
+      const maxWVal = parseInt(document.getElementById('setMaxWeeks').value, 10);
+      if (!isNaN(maxWVal) && maxWVal >= 3 && maxWVal <= 52) {
+        state.maxVisibleWeeks = maxWVal;
+        state.chartOffset = null;
+      }
+      save();
+      render();
+      showBanner('Einstellungen gespeichert ✅', 'Zielgewichte & Diagramm-Anzeige wurden aktualisiert.');
+    }
+
+    function loadMultiYearTestData() {
+      const freshMulti = generateMultiYearLogs();
+      state.logs = freshMulti;
+      state.profiles.upper.start = 86.0;
+      state.profiles.andrea.start = 88.0;
+      state.streak = freshMulti.upper.length;
+      state.jokers = { upper: 2, andrea: 2 };
+      state.weeksSinceJokerRefill = { upper: 0, andrea: 0 };
+      state.chartOffset = null;
+      save();
+      render();
+      showBanner('3-Jahres-Testdaten (2024–2026) geladen 🧪', `${freshMulti.upper.length} Wochen von Jan 2024 bis Nov 2026 sind aktiv – teste jetzt „🌍 Alle“ im Diagramm!`);
+    }
+
+    function resetApp() {
+      const todayIso = new Date().toISOString().split('T')[0];
+      const todayDe = formatDateDE(todayIso);
+      state.logs = {
+        upper: [{ date: todayIso, week: todayDe, weight: 86.0, tag: null }],
+        andrea: [{ date: todayIso, week: todayDe, weight: 88.0, tag: null }]
+      };
+      state.profiles.upper.start = 86.0;
+      state.profiles.andrea.start = 88.0;
+      state.streak = 1;
+      state.jokers = { upper: 2, andrea: 2 };
+      state.weeksSinceJokerRefill = { upper: 0, andrea: 0 };
+      state.chartOffset = null;
+      state.showAllYears = false;
+      save();
+      render();
+      showBanner('Zurückgesetzt auf Start 🔄', `Ihr startet frisch am ${todayDe} mit 86,0 kg & 88,0 kg.`);
+    }
+
+    function render() {
+      const pProf = state.profiles[state.viewer];
+      if (!state.jokers) state.jokers = { upper: 2, andrea: 2 };
+      const currentJokers = state.jokers[state.viewer] ?? 2;
+      const ownerSub = document.getElementById('deviceOwnerSubtitle');
+      if (ownerSub) {
+        ownerSub.textContent = `● ${pProf.name}`;
+        ownerSub.style.color = state.viewer === 'upper' ? '#34d399' : '#22d3ee';
+      }
+      const settingsDevInfo = document.getElementById('settingsDeviceInfo');
+      if (settingsDevInfo) {
+        settingsDevInfo.innerHTML = `Dieses Handy gehört zu: <strong style="color:${state.viewer === 'upper' ? '#34d399' : '#22d3ee'};">${pProf.name}</strong>`;
+      }
+      document.getElementById('streakBadge').textContent = `🔥 ${state.streak} Wo.`;
+      const jokerBadgeEl = document.getElementById('jokerBadge');
+      if (jokerBadgeEl) jokerBadgeEl.textContent = `🛡️ ${currentJokers} Joker`;
+      const jokerBtnEl = document.getElementById('jokerActionBtn');
+      if (jokerBtnEl) {
+        jokerBtnEl.textContent = currentJokers > 0
+          ? `🛡️ Joker einsetzen (${currentJokers}/2 verfügbar – Vorwochengewicht übernehmen)`
+          : `🛡️ Keine Joker verfügbar (lädt nach 4 regulären Wochen auf)`;
+        jokerBtnEl.style.opacity = currentJokers > 0 ? '1' : '0.45';
+      }
+
+      // Calc Series
+      const uS = calcEMA(state.logs.upper, state.profiles.upper.start);
+      const aS = calcEMA(state.logs.andrea, state.profiles.andrea.start);
+      const lU = uS[uS.length - 1] || { weight: state.profiles.upper.start, ema: state.profiles.upper.start };
+      const lA = aS[aS.length - 1] || { weight: state.profiles.andrea.start, ema: state.profiles.andrea.start };
+
+      const goalU = Math.max(0.1, state.profiles.upper.start - state.profiles.upper.target);
+      const goalA = Math.max(0.1, state.profiles.andrea.start - state.profiles.andrea.target);
+
+      const lostU = Number((state.profiles.upper.start - lU.weight).toFixed(1));
+      const lostA = Number((state.profiles.andrea.start - lA.weight).toFixed(1));
+
+      const pctU = Math.max(0, Math.min(100, (lostU / goalU) * 100));
+      const pctA = Math.max(0, Math.min(100, (lostA / goalA) * 100));
+      const teamPct = (pctU + pctA) / 2;
+
+      const showValues = !state.showAllYears && (state.showChartValues !== undefined
+        ? state.showChartValues
+        : (state.showChartDates !== undefined ? state.showChartDates : true));
+      const valuesBtn = document.getElementById('toggleValuesBtn');
+      if (valuesBtn) {
+        valuesBtn.textContent = showValues ? '📊 Werte: An' : '📊 Werte: Aus';
+        valuesBtn.style.background = showValues ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.1)';
+        valuesBtn.style.borderColor = showValues ? 'rgba(16, 185, 129, 0.35)' : 'rgba(148, 163, 184, 0.25)';
+        valuesBtn.style.color = showValues ? '#34d399' : '#94a3b8';
+        valuesBtn.style.opacity = state.showAllYears ? '0.45' : '1';
+      }
+
+      const allYearsBtn = document.getElementById('toggleAllYearsBtn');
+      if (allYearsBtn) {
+        allYearsBtn.textContent = state.showAllYears ? '🌍 Alle: An' : '🌍 Alle';
+        allYearsBtn.style.background = state.showAllYears ? 'rgba(6, 182, 212, 0.2)' : 'rgba(148, 163, 184, 0.1)';
+        allYearsBtn.style.borderColor = state.showAllYears ? 'rgba(6, 182, 212, 0.45)' : 'rgba(148, 163, 184, 0.25)';
+        allYearsBtn.style.color = state.showAllYears ? '#22d3ee' : '#94a3b8';
+      }
+
+      // Sichtbares Wochen-Fenster (Sliding Window oder Gesamtansicht über alle Jahre) bestimmen
+      const totalWeeksCount = Math.max(state.logs.upper.length, state.logs.andrea.length);
+      const { startIdx, endIdx, maxOffset } = state.showAllYears
+        ? { startIdx: 0, endIdx: totalWeeksCount, maxOffset: 0 }
+        : getWindowSliceBounds(totalWeeksCount);
+      const visibleUpperLogs = state.logs.upper.slice(startIdx, endIdx);
+      const visibleAndreaLogs = state.logs.andrea.slice(startIdx, endIdx);
+      const winLabelEl = document.getElementById('windowRangeLabel');
+      const firstVis = visibleUpperLogs[0] || visibleAndreaLogs[0];
+      const lastVis = visibleUpperLogs[visibleUpperLogs.length - 1] || visibleAndreaLogs[visibleAndreaLogs.length - 1];
+      if (winLabelEl && firstVis && lastVis) {
+        if (state.showAllYears) {
+          const y1 = getEntryYear(firstVis);
+          const y2 = getEntryYear(lastVis);
+          winLabelEl.textContent = y1 && y2 && y1 !== y2 ? `${y1}–${y2}` : (y1 || 'Gesamt');
+        } else {
+          winLabelEl.textContent = `${formatShortDate(firstVis.date || firstVis.week)}–${formatShortDate(lastVis.date || lastVis.week)}`;
+        }
+      }
+      const navBtns = document.querySelectorAll('#windowNavBox button');
+      if (navBtns.length === 2) {
+        navBtns[0].style.opacity = (!state.showAllYears && startIdx > 0) ? '1' : '0.35';
+        navBtns[1].style.opacity = (!state.showAllYears && startIdx < maxOffset) ? '1' : '0.35';
+      }
+
+      // Gewichtswerte für das Zeitverlaufs-Diagramm vorbereiten
+      const allUWeights = state.logs.upper.map(l => l.weight);
+      const allAWeights = state.logs.andrea.map(l => l.weight);
+
+      // Feste Y-Achsen-Skala über ALLE bisherigen Wochen + Zielgewichte beider Nutzer berechnen,
+      // damit das Wunschgewicht (z. B. 72 kg) immer das Minimum bildet und die Skala beim Swipen stabil bleibt
+      const scaleWeights = [
+        ...allUWeights,
+        ...allAWeights,
+        state.profiles.upper.target,
+        state.profiles.andrea.target
+      ];
+
+      const minW = Math.floor(Math.min(...scaleWeights) - 1);
+      const maxW = Math.ceil(Math.max(...scaleWeights) + 0.5);
+      const spanW = Math.max(1, maxW - minW);
+
+      const maxLen = Math.max(visibleUpperLogs.length, visibleAndreaLogs.length);
+      const padL = 34, padR = 46, padT = 16, padB = (showValues || state.showAllYears) ? 24 : 12;
+      const plotW = 320 - padL - padR;
+      const plotH = 155 - padT - padB;
+      const stepX = maxLen > 1 ? plotW / (maxLen - 1) : plotW / 2;
+
+      let chartSvg = `<svg viewBox="0 0 320 155" style="width:100%; height:100%;">`;
+
+      // Horizontale Hilfslinien & kg-Beschriftung auf der Y-Achse
+      [0, 0.5, 1].forEach(ratio => {
+        const y = padT + plotH * (1 - ratio);
+        const kgLabel = (minW + spanW * ratio).toFixed(1);
+        chartSvg += `<line x1="${padL}" y1="${y}" x2="${320 - padR}" y2="${y}" stroke="#334155" stroke-dasharray="2 3" stroke-width="0.8" opacity="0.6"/>`;
+        chartSvg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#94a3b8" font-size="8.5">${kgLabel}</text>`;
+      });
+
+      // Zielgewichts-Linien für Upper und Örki einzeichnen
+      const drawGoalLine = (targetW, color) => {
+        const yGoal = padT + plotH - ((targetW - minW) / spanW) * plotH;
+        let goalSvg = `<line x1="${padL}" y1="${yGoal}" x2="${320 - padR}" y2="${yGoal}" stroke="${color}" stroke-dasharray="4 3" stroke-width="1.3" opacity="0.85"/>`;
+        goalSvg += `<text x="${320 - padR + 4}" y="${yGoal + 3}" text-anchor="start" fill="${color}" font-size="8" font-weight="700">🎯 ${targetW.toFixed(0)}kg</text>`;
+        return goalSvg;
+      };
+
+      chartSvg += drawGoalLine(state.profiles.upper.target, '#34d399');
+      chartSvg += drawGoalLine(state.profiles.andrea.target, '#22d3ee');
+
+      // Jahres-Trennlinien (gestrichelt) & Jahreszahlen in der Gesamtansicht ("🌍 Alle")
+      if (state.showAllYears && maxLen > 0) {
+        let prevYear = null;
+        for (let i = 0; i < maxLen; i++) {
+          const refItem = visibleUpperLogs[i] || visibleAndreaLogs[i];
+          const yr = getEntryYear(refItem);
+          const x = padL + (maxLen > 1 ? i * stepX : plotW / 2);
+          if (i === 0 && yr) {
+            chartSvg += `<text x="${x + 2}" y="146" text-anchor="start" fill="#94a3b8" font-size="8.5" font-weight="700">${yr}</text>`;
+          } else if (yr && prevYear && yr !== prevYear) {
+            const sepX = x - stepX / 2;
+            chartSvg += `<line x1="${sepX}" y1="${padT}" x2="${sepX}" y2="${padT + plotH}" stroke="#64748b" stroke-dasharray="3 3" stroke-width="1.1" opacity="0.85"/>`;
+            chartSvg += `<text x="${sepX + 4}" y="146" text-anchor="start" fill="#cbd5e1" font-size="8.5" font-weight="700">${yr}</text>`;
+          }
+          if (yr) prevYear = yr;
+        }
+      } else if (showValues) {
+        // X-Achsen-Labels (konkretes Datum mit Jahr TT.MM.JJ, falls Werte-Schalter aktiv)
+        const xLabelStep = Math.max(1, Math.ceil(maxLen / 4));
+        for (let i = 0; i < maxLen; i++) {
+          if (i % xLabelStep === 0 || i === maxLen - 1) {
+            const x = padL + (maxLen > 1 ? i * stepX : plotW / 2);
+            const refItem = visibleUpperLogs[i] || visibleAndreaLogs[i];
+            const dateTxt = refItem ? formatShortDate(refItem.date || refItem.week) : '';
+            chartSvg += `<text x="${x}" y="146" text-anchor="middle" fill="#94a3b8" font-size="7.5">${dateTxt}</text>`;
+          }
+        }
+      }
+
+      // Hilfsfunktion zum Zeichnen einer Personen-Kurve
+      const drawPersonLine = (logsArr, color) => {
+        if (!logsArr.length) return '';
+        let out = '';
+        const pts = logsArr.map((entry, idx) => {
+          const x = padL + (maxLen > 1 ? idx * stepX : plotW / 2);
+          const y = padT + plotH - ((entry.weight - minW) / spanW) * plotH;
+          return { x, y, weight: entry.weight };
+        });
+
+        for (let i = 1; i < pts.length; i++) {
+          out += `<line x1="${pts[i-1].x}" y1="${pts[i-1].y}" x2="${pts[i].x}" y2="${pts[i].y}" stroke="${color}" stroke-width="${state.showAllYears ? '2' : '2.5'}" stroke-linecap="round"/>`;
+        }
+
+        const dotRadius = state.showAllYears ? (pts.length > 35 ? '1.8' : '2.6') : '3.8';
+        pts.forEach((p, idx) => {
+          out += `<circle cx="${p.x}" cy="${p.y}" r="${dotRadius}" fill="${color}" stroke="#020617" stroke-width="${state.showAllYears ? '0.6' : '1.2'}"/>`;
+          // Gewichtswerte an den Punkten nur anzeigen, wenn der Werte-Schalter aktiv ist und wir nicht in der Mehrjahres-Gesamtansicht sind
+          if (showValues && (pts.length <= 10 || idx === 0 || idx === pts.length - 1)) {
+            const labelTxt = p.weight.toFixed(1);
+            const yOffset = idx % 2 === 0 ? -7 : 13;
+            out += `<text x="${p.x}" y="${Math.max(10, Math.min(132, p.y + yOffset))}" text-anchor="middle" fill="${color}" font-size="8" font-weight="700">${labelTxt}</text>`;
+          }
+        });
+        return out;
+      };
+
+      chartSvg += drawPersonLine(visibleUpperLogs, '#34d399');
+      chartSvg += drawPersonLine(visibleAndreaLogs, '#22d3ee');
+      chartSvg += `</svg>`;
+
+      document.getElementById('svgContainer').innerHTML = chartSvg;
+
+      // Cards
+      const titleU = document.getElementById('cardTitleUpper');
+      const titleA = document.getElementById('cardTitleAndrea');
+      if (titleU) titleU.textContent = state.viewer === 'upper' ? '● Upper (Du)' : '● Upper';
+      if (titleA) titleA.textContent = state.viewer === 'andrea' ? '● Andrea / Örki (Du)' : '● Andrea (Örki)';
+
+      document.getElementById('cardPctUpper').textContent = `${pctU.toFixed(0)}%`;
+      document.getElementById('cardWeightUpper').textContent = `${lU.weight.toFixed(1)} kg`;
+      document.getElementById('cardDetailsUpper').textContent = `4W-Trend: ${lU.ema.toFixed(2)} kg (${lostU >= 0 ? '-' : '+'}${Math.abs(lostU).toFixed(1)} kg)`;
+      document.getElementById('barUpper').style.width = `${pctU}%`;
+
+      document.getElementById('cardPctAndrea').textContent = `${pctA.toFixed(0)}%`;
+      document.getElementById('cardWeightAndrea').textContent = `${lA.weight.toFixed(1)} kg`;
+      document.getElementById('cardDetailsAndrea').textContent = `4W-Trend: ${lA.ema.toFixed(2)} kg (${lostA >= 0 ? '-' : '+'}${Math.abs(lostA).toFixed(1)} kg)`;
+      document.getElementById('barAndrea').style.width = `${pctA}%`;
+
+      // Check-in
+      document.getElementById('checkInTitle').textContent = `Wochen-Check-in (${pProf.nickname})`;
+      document.getElementById('weightInput').value = state.viewer === 'upper' ? lU.weight.toFixed(1) : lA.weight.toFixed(1);
+      const dateInpEl = document.getElementById('dateInput');
+      if (dateInpEl) {
+        dateInpEl.value = getDefaultNextDateIso(state.logs[state.viewer]);
+      }
+
+      // Feed
+      document.getElementById('feedContainer').innerHTML = state.feed.map(f => `
+        <div style="background:#020617; border:1px solid #1e293b; border-radius:10px; padding:8px; font-size:11px;">
+          <div style="display:flex; justify-content:space-between; font-weight:bold; color:#f8fafc;">
+            <span>${f.name}</span>
+            <span style="color:#94a3b8; font-size:10px;">${f.time}</span>
+          </div>
+          <p style="color:#cbd5e1; margin-top:2px;">${f.text}</p>
+        </div>
+      `).join('');
+
+      // Settings inputs
+      const diffU = (state.profiles.upper.start - state.profiles.upper.target).toFixed(1).replace('.', ',');
+      const diffA = (state.profiles.andrea.start - state.profiles.andrea.target).toFixed(1).replace('.', ',');
+      const lblGoalU = document.getElementById('labelGoalU');
+      const lblGoalA = document.getElementById('labelGoalA');
+      if (lblGoalU) lblGoalU.textContent = `Zielgewicht Upper (-${diffU} kg)`;
+      if (lblGoalA) lblGoalA.textContent = `Zielgewicht Andrea / Örki (-${diffA} kg)`;
+      document.getElementById('setTargetU').value = state.profiles.upper.target;
+      document.getElementById('setTargetA').value = state.profiles.andrea.target;
+      const maxWInput = document.getElementById('setMaxWeeks');
+      if (maxWInput) maxWInput.value = state.maxVisibleWeeks || 8;
+
+      // Days grid
+      document.getElementById('daysGrid').innerHTML = days.map(d => `
+        <button onclick="state.weighDay='${d}';save();syncToCloud('settings');render();" style="background:${state.weighDay===d?'#10b981':'#020617'}; border:1px solid #1e293b; color:${state.weighDay===d?'#020617':'#94a3b8'}; padding:6px; border-radius:8px; font-size:10px; font-weight:bold; cursor:pointer;">${d}</button>
+      `).join('');
+
+      updateCloudUiStatus();
+      renderTags();
+      if (state.tab === 'trends') renderChart();
+    }
+
+    // --- PWA MANIFEST & SERVICE WORKER INITIALISIERUNG ---
+    function initPWA() {
+      try {
+        const baseUrl = window.location.href.split('?')[0].split('#')[0];
+        const dirUrl = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
+        const manifestObj = {
+          name: 'Fatletics – Upper & Örki',
+          short_name: 'Fatletics',
+          description: 'Gemeinsamer Gewichts- & Fitness-Tracker für Upper und Örki',
+          start_url: baseUrl,
+          display: 'standalone',
+          background_color: '#020617',
+          theme_color: '#020617',
+          orientation: 'portrait',
+          icons: [
+            { src: dirUrl + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // --- CLOUD-SYNC (SUPABASE REST API) & WEB-PUSH ---
+    function getCloudConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null');
+      } catch { return null; }
+    }
+
+    function updateCloudUiStatus() {
+      const cfg = getCloudConfig();
+      const pill = document.getElementById('cloudStatusPill');
+      if (pill) {
+        if (cfg && cfg.url && cfg.key && cfg.teamPin) {
+          pill.textContent = '☁️ Live-Sync';
+          pill.style.background = 'rgba(16, 185, 129, 0.15)';
+          pill.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+          pill.style.color = '#34d399';
+        } else {
+          pill.textContent = '📱 Lokal';
+          pill.style.background = 'rgba(148, 163, 184, 0.12)';
+          pill.style.borderColor = 'rgba(148, 163, 184, 0.25)';
+          pill.style.color = '#94a3b8';
+        }
+      }
+      const uInp = document.getElementById('cfgSupabaseUrl');
+      const kInp = document.getElementById('cfgSupabaseKey');
+      const pInp = document.getElementById('cfgTeamPin');
+      const vInp = document.getElementById('cfgVapidKey');
+      if (cfg && uInp && !uInp.value) uInp.value = cfg.url || '';
+      if (cfg && kInp && !kInp.value) kInp.value = cfg.key || '';
+      if (cfg && pInp && !pInp.value) pInp.value = cfg.teamPin || '';
+      if (cfg && vInp && !vInp.value) vInp.value = cfg.vapidPublicKey || '';
+
+      const pushBadge = document.getElementById('pushStatusBadge');
+      if (pushBadge && 'Notification' in window) {
+        if (Notification.permission === 'granted') {
+          pushBadge.textContent = 'Push: Aktiv 🔔';
+          pushBadge.style.color = '#34d399';
+        } else if (Notification.permission === 'denied') {
+          pushBadge.textContent = 'Push: Blockiert';
+          pushBadge.style.color = '#f87171';
+        }
+      }
+    }
+
+    async function saveCloudConfig() {
+      const url = (document.getElementById('cfgSupabaseUrl')?.value || '').trim().replace(/\/$/, '');
+      const key = (document.getElementById('cfgSupabaseKey')?.value || '').trim();
+      const teamPin = (document.getElementById('cfgTeamPin')?.value || '').trim();
+      const vapidPublicKey = (document.getElementById('cfgVapidKey')?.value || '').trim();
+      if (!url || !key || !teamPin) {
+        showBanner('Angaben unvollständig ⚠️', 'Bitte trage Supabase URL, Anon Key und euren Team-PIN ein.');
+        return;
+      }
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key, teamPin, vapidPublicKey }));
+      updateCloudUiStatus();
+      await pullFromCloud(true);
+    }
+
+    async function pullFromCloud(showMsg = false) {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key || !cfg.teamPin) return;
+      try {
+        const res = await fetch(`${cfg.url}/rest/v1/fatletics_teams?team_pin=eq.${encodeURIComponent(cfg.teamPin)}&select=*`, {
+          headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (rows && rows.length > 0 && rows[0].app_state) {
+          const remote = rows[0].app_state;
+          const keepViewer = state.viewer;
+          const keepTab = state.tab;
+          state = { ...state, ...remote, viewer: keepViewer, tab: keepTab };
+          save();
+          render();
+          if (showMsg) showBanner('Mit Team-Cloud verbunden! ☁️', 'Eure Daten sind jetzt live zwischen Upper und Örki synchronisiert.');
+        } else {
+          await syncToCloud('init');
+          if (showMsg) showBanner('Neues Team-Konto angelegt! 🚀', 'Euer aktueller Stand wurde in der Cloud gespeichert.');
+        }
+      } catch (e) {
+        if (showMsg) showBanner('Verbindungsfehler ⚠️', 'Bitte prüfe die Supabase-URL und den Anon Key.');
+      }
+    }
+
+    async function syncToCloud(eventType = 'update', meta = {}) {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key || !cfg.teamPin) return;
+      try {
+        await fetch(`${cfg.url}/rest/v1/fatletics_teams`, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.key,
+            Authorization: `Bearer ${cfg.key}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({
+            team_pin: cfg.teamPin,
+            weigh_day: state.weighDay,
+            app_state: state,
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        // Bei Check-in oder Joker: Edge Function anstoßen, damit der Partner sofort eine Push-Nachricht erhält
+        if (eventType === 'checkin' || eventType === 'joker') {
+          const actorName = state.profiles[state.viewer]?.nickname || state.viewer;
+          const title = eventType === 'joker'
+            ? `🛡️ ${actorName} hat einen Fatletics-Joker gesetzt!`
+            : `🍔 ${actorName} hat bei Fatletics eingecheckt!`;
+          const body = eventType === 'joker'
+            ? `Woche vom ${meta.date} pausiert – euer Team-Streak läuft weiter!`
+            : `Neuer Eintrag für den ${meta.date} (${Number(meta.weight).toFixed(1)} kg). Schau dir euren Trend an!`;
+
+          fetch(`${cfg.url}/functions/v1/send-fatletics-push`, {
+            method: 'POST',
+            headers: {
+              apikey: cfg.key,
+              Authorization: `Bearer ${cfg.key}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              team_pin: cfg.teamPin,
+              exclude_user: state.viewer,
+              title,
+              body
+            })
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    async function enablePushNotifications() {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key || !cfg.teamPin) {
+        showBanner('Zuerst Cloud verbinden ☁️', 'Bitte trage oben eerst Supabase URL, Key und Team-PIN ein.');
+        return;
+      }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showBanner('Nicht unterstützt ⚠️', 'Bitte öffne Fatletics in Google Chrome und installiere die App auf dem Startbildschirm.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateCloudUiStatus();
+      if (perm !== 'granted') {
+        showBanner('Push nicht erlaubt 🔕', 'Bitte erlaube Benachrichtigungen für Fatletics in den Chrome-Website-Einstellungen.');
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const subOptions = { userVisibleOnly: true };
+        if (cfg.vapidPublicKey) {
+          subOptions.applicationServerKey = urlBase64ToUint8Array(cfg.vapidPublicKey);
+        }
+        const subscription = await reg.pushManager.subscribe(subOptions);
+        await fetch(`${cfg.url}/rest/v1/fatletics_push_subscriptions`, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.key,
+            Authorization: `Bearer ${cfg.key}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({
+            endpoint: subscription.endpoint,
+            team_pin: cfg.teamPin,
+            user_role: state.viewer,
+            subscription: subscription.toJSON()
+          })
+        });
+        showBanner('Push-Alarme aktiviert! 🔔', `Dieses Gerät erhält jetzt Push-Nachrichten für ${state.profiles[state.viewer].nickname} (Partner-Check-ins & 20:00 Uhr Wiegetag-Vorabend-Reminder).`);
+      } catch (err) {
+        showBanner('VAPID-Key prüfen 🔑', 'Benachrichtigungen sind erlaubt – für den Server-Versand bitte noch den VAPID Public Key eintragen.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      load();
+      bindSwipeGesture('svgContainer');
+      bindSwipeGesture('chartContainer');
+      render();
+      checkDeviceOnboarding();
+      pullFromCloud(false);
+    });
+  </script>
+</body>
+</html>
