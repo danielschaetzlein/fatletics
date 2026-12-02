@@ -568,7 +568,7 @@
         <button onclick="resetApp()" style="background: #1e293b; border: none; color: #f8fafc; padding: 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; margin-top: 6px;">🔄 Auf Woche 1 zurücksetzen</button>
       </div>
 
-      <!-- CLOUD-SYNC & PUSH-BENACHRICHTIGUNGEN -->
+      <!-- CLOUD-SYNC & PUSH-BENACHRICHTIGGEN -->
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h3 style="font-size: 13px; font-weight: 700;">☁️ Team-Sync & Push-Alarme</h3>
@@ -585,8 +585,9 @@
           <input id="cfgSupabaseKey" type="text" placeholder="Supabase Anon Public Key (eyJ...)" />
           <div style="display: flex; gap: 6px;">
             <input id="cfgTeamPin" type="text" placeholder="Euer Team-Code / PIN (z. B. fatletics2026)" style="flex: 1;" />
-            <button onclick="saveCloudConfig()" class="primary-btn" style="padding: 8px 12px; white-space: nowrap;">Verbinden</button>
+            <button id="connectCloudBtn" onclick="saveCloudConfig()" class="primary-btn" style="padding: 8px 12px; white-space: nowrap;">Verbinden</button>
           </div>
+          <div id="cloudInlineFeedback" style="display:none; font-size: 11px; line-height: 1.4; padding: 8px 10px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0;"></div>
           <input id="cfgVapidKey" type="text" placeholder="Web-Push VAPID Public Key (für Sperrbildschirm-Push)" />
         </div>
 
@@ -1574,6 +1575,24 @@
       } catch { return null; }
     }
 
+    function buildSupabaseHeaders(key, extra = {}) {
+      const headers = { apikey: key, ...extra };
+      if (key && key.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${key}`;
+      }
+      return headers;
+    }
+
+    function setInlineCloudFeedback(msg, isError = false) {
+      const box = document.getElementById('cloudInlineFeedback');
+      if (!box) return;
+      box.style.display = 'block';
+      box.style.background = isError ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)';
+      box.style.borderColor = isError ? 'rgba(239, 68, 68, 0.4)' : 'rgba(16, 185, 129, 0.4)';
+      box.style.color = isError ? '#fca5a5' : '#a7f3d0';
+      box.innerHTML = msg;
+    }
+
     function updateCloudUiStatus() {
       const cfg = getCloudConfig();
       const pill = document.getElementById('cloudStatusPill');
@@ -1617,9 +1636,10 @@
       const teamPin = (document.getElementById('cfgTeamPin')?.value || '').trim();
       const vapidPublicKey = (document.getElementById('cfgVapidKey')?.value || '').trim();
       if (!url || !key || !teamPin) {
-        showBanner('Angaben unvollständig ⚠️', 'Bitte trage Supabase URL, Anon Key und euren Team-PIN ein.');
+        setInlineCloudFeedback('⚠️ Bitte trage <strong>Supabase URL</strong>, <strong>Key</strong> und euren <strong>Team-PIN</strong> ein.', true);
         return;
       }
+      setInlineCloudFeedback('⏳ Verbinde mit Supabase-Cloud...');
       localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key, teamPin, vapidPublicKey }));
       updateCloudUiStatus();
       await pullFromCloud(true);
@@ -1630,9 +1650,15 @@
       if (!cfg || !cfg.url || !cfg.key || !cfg.teamPin) return;
       try {
         const res = await fetch(`${cfg.url}/rest/v1/fatletics_teams?team_pin=eq.${encodeURIComponent(cfg.teamPin)}&select=*`, {
-          headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
+          headers: buildSupabaseHeaders(cfg.key)
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => '');
+          if (showMsg) {
+            setInlineCloudFeedback(`❌ Supabase-Antwort (${res.status}): Bitte prüfe URL & Key (oder nutze den klassischen <code>anon</code> Key mit <code>eyJ...</code>). ${errTxt}`, true);
+          }
+          return;
+        }
         const rows = await res.json();
         if (rows && rows.length > 0 && rows[0].app_state) {
           const remote = rows[0].app_state;
@@ -1641,28 +1667,36 @@
           state = { ...state, ...remote, viewer: keepViewer, tab: keepTab };
           save();
           render();
-          if (showMsg) showBanner('Mit Team-Cloud verbunden! ☁️', 'Eure Daten sind jetzt live zwischen Upper und Örki synchronisiert.');
+          if (showMsg) {
+            setInlineCloudFeedback(`✅ <strong>Verbunden!</strong> Team-PIN <code>${cfg.teamPin}</code> geladen und live synchronisiert.`);
+          }
         } else {
-          await syncToCloud('init');
-          if (showMsg) showBanner('Neues Team-Konto angelegt! 🚀', 'Euer aktueller Stand wurde in der Cloud gespeichert.');
+          const created = await syncToCloud('init');
+          if (showMsg) {
+            if (created) {
+              setInlineCloudFeedback(`✅ <strong>Neues Team-Konto (${cfg.teamPin}) angelegt!</strong> Euer Stand liegt jetzt in der Supabase-Cloud.`);
+            } else {
+              setInlineCloudFeedback(`❌ Speichern in Supabase fehlgeschlagen (HTTP-Fehler). Bitte prüfe, ob die Tabelle <code>fatletics_teams</code> existiert.`, true);
+            }
+          }
         }
       } catch (e) {
-        if (showMsg) showBanner('Verbindungsfehler ⚠️', 'Bitte prüfe die Supabase-URL und den Anon Key.');
+        if (showMsg) {
+          setInlineCloudFeedback(`❌ Netzwerkfehler: ${e.message || 'Bitte Supabase-URL prüfen.'}`, true);
+        }
       }
     }
 
     async function syncToCloud(eventType = 'update', meta = {}) {
       const cfg = getCloudConfig();
-      if (!cfg || !cfg.url || !cfg.key || !cfg.teamPin) return;
+      if (!cfg || !cfg.url || !cfg.key || !cfg.teamPin) return false;
       try {
-        await fetch(`${cfg.url}/rest/v1/fatletics_teams`, {
+        const res = await fetch(`${cfg.url}/rest/v1/fatletics_teams`, {
           method: 'POST',
-          headers: {
-            apikey: cfg.key,
-            Authorization: `Bearer ${cfg.key}`,
+          headers: buildSupabaseHeaders(cfg.key, {
             'Content-Type': 'application/json',
             Prefer: 'resolution=merge-duplicates'
-          },
+          }),
           body: JSON.stringify({
             team_pin: cfg.teamPin,
             weigh_day: state.weighDay,
@@ -1670,6 +1704,7 @@
             updated_at: new Date().toISOString()
           })
         });
+        if (!res.ok) return false;
 
         // Bei Check-in oder Joker: Edge Function anstoßen, damit der Partner sofort eine Push-Nachricht erhält
         if (eventType === 'checkin' || eventType === 'joker') {
@@ -1683,11 +1718,7 @@
 
           fetch(`${cfg.url}/functions/v1/send-fatletics-push`, {
             method: 'POST',
-            headers: {
-              apikey: cfg.key,
-              Authorization: `Bearer ${cfg.key}`,
-              'Content-Type': 'application/json'
-            },
+            headers: buildSupabaseHeaders(cfg.key, { 'Content-Type': 'application/json' }),
             body: JSON.stringify({
               team_pin: cfg.teamPin,
               exclude_user: state.viewer,
@@ -1696,7 +1727,8 @@
             })
           }).catch(() => {});
         }
-      } catch (e) {}
+        return true;
+      } catch (e) { return false; }
     }
 
     function urlBase64ToUint8Array(base64String) {
@@ -1711,17 +1743,17 @@
     async function enablePushNotifications() {
       const cfg = getCloudConfig();
       if (!cfg || !cfg.url || !cfg.key || !cfg.teamPin) {
-        showBanner('Zuerst Cloud verbinden ☁️', 'Bitte trage oben eerst Supabase URL, Key und Team-PIN ein.');
+        setInlineCloudFeedback('⚠️ Bitte drücke zuerst auf <strong>Verbinden</strong>, damit eure Cloud-Daten gespeichert sind.', true);
         return;
       }
       if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-        showBanner('Nicht unterstützt ⚠️', 'Bitte öffne Fatletics in Google Chrome und installiere die App auf dem Startbildschirm.');
+        setInlineCloudFeedback('⚠️ Bitte öffne Fatletics in Google Chrome und installiere die App auf dem Startbildschirm.', true);
         return;
       }
       const perm = await Notification.requestPermission();
       updateCloudUiStatus();
       if (perm !== 'granted') {
-        showBanner('Push nicht erlaubt 🔕', 'Bitte erlaube Benachrichtigungen für Fatletics in den Chrome-Website-Einstellungen.');
+        setInlineCloudFeedback('🔕 Benachrichtigungen wurden blockiert. Bitte in Chrome unter Website-Einstellungen erlauben.', true);
         return;
       }
       try {
@@ -1733,12 +1765,10 @@
         const subscription = await reg.pushManager.subscribe(subOptions);
         await fetch(`${cfg.url}/rest/v1/fatletics_push_subscriptions`, {
           method: 'POST',
-          headers: {
-            apikey: cfg.key,
-            Authorization: `Bearer ${cfg.key}`,
+          headers: buildSupabaseHeaders(cfg.key, {
             'Content-Type': 'application/json',
             Prefer: 'resolution=merge-duplicates'
-          },
+          }),
           body: JSON.stringify({
             endpoint: subscription.endpoint,
             team_pin: cfg.teamPin,
@@ -1746,9 +1776,9 @@
             subscription: subscription.toJSON()
           })
         });
-        showBanner('Push-Alarme aktiviert! 🔔', `Dieses Gerät erhält jetzt Push-Nachrichten für ${state.profiles[state.viewer].nickname} (Partner-Check-ins & 20:00 Uhr Wiegetag-Vorabend-Reminder).`);
+        setInlineCloudFeedback(`🔔 <strong>Push-Alarme aktiv!</strong> Dieses Handy empfängt jetzt Push-Nachrichten für <strong>${state.profiles[state.viewer].nickname}</strong>.`);
       } catch (err) {
-        showBanner('VAPID-Key prüfen 🔑', 'Benachrichtigungen sind erlaubt – für den Server-Versand bitte noch den VAPID Public Key eintragen.');
+        setInlineCloudFeedback('🔑 Benachrichtigungen sind erlaubt – für den Server-Versand bitte noch den <strong>VAPID Public Key</strong> eintragen und speichern.', true);
       }
     }
 
